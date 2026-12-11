@@ -219,7 +219,7 @@ $('go').onclick=()=>{
   setTimeout(()=>{
     try{
       if(!ss){const d=window.devicePixelRatio||3,a=Math.round(screen.width*d),b=Math.round(screen.height*d);SW=Math.min(a,b);SH=Math.max(a,b);al={z:1,dx:0,dy:0};makeFull();box={...defBox(),ok:false};}
-      else{al=align();makeFull();box=detect();}
+      else{al=align();makeFull();box=(SW===1206&&SH===2622)?{...defBox(),ok:true}:detect();}
       syncSliders();
       $('sAdj').hidden=false;$('sOut').hidden=false;render();
       $('st').textContent=t(!ss?'deflt':box.ok?'found':'notfound');
