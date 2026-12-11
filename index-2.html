@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>透明アイコンメーカー</title>
+<meta name="claude:search" content="日本語・繁體中文・英語に対応。iPhoneのホーム画面で、アプリのアイコンを壁紙に溶け込ませる透明アイコンを作るツール。元の壁紙とホーム画面のスクリーンショットを読み込むと、アイコンの位置を自動で見つけ、その部分の壁紙を切り抜いたアイコン画像を作る。ショートカットやウェブクリップのアイコンに使う。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" id="mt" content="⠀">
+<link rel="apple-touch-icon" id="ati" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+/* VOICE: 小さな工作道具、やさしく正確
+   IDEA: 写真用のトリミング台
+   PICTURE: ホーム画面プレビューそのもの
+   COLOUR and TYPE: インク黒＋ローズ、M PLUS Rounded
+   LAYOUT: スマホ1列、手順順 */
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f9,#16121a);--card:light-dark(#fff,#221c27);--ink:light-dark(#221a24,#f3ecf4);--mute:light-dark(#76687a,#a99cad);--ac:#e2557f;--line:light-dark(#eadde4,#3a2f40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+main{max-width:560px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:32px;line-height:1.1;margin:8px 0 4px;font-weight:800}
+h2{font-size:19px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+.mute{color:var(--mute);font-size:14px}
+button,.btn{font:inherit;font-weight:800;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--ac);color:#fff;cursor:pointer}
+button.sub{background:transparent;color:var(--ac);border:1.5px solid var(--ac)}
+button:disabled{opacity:.4}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+input[type=text]{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+.lg{display:flex;gap:6px;justify-content:flex-end}.lg button{min-height:36px;padding:0 12px;font-size:14px}.lg button.on{background:var(--ac);color:#fff}
+.drop{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drop label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;border:2px dashed var(--line);border-radius:14px;padding:10px;text-align:center;font-weight:800;cursor:pointer;overflow:hidden}
+.drop img{max-height:110px;max-width:100%;border-radius:8px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+</style>
+<nav class="lg"><button class="sub" data-l="ja">日本語</button><button class="sub" data-l="zh">繁中</button><button class="sub" data-l="en">EN</button></nav>
+<h1 data-i="title"></h1>
+<p class="mute" data-i="sub"></p>
+
+<section class="card">
+<h2 data-i="s1"></h2>
+<div class="drop">
+<label><span data-i="wp"></span><input type="file" id="fw" accept="image/*"><img id="tw" hidden alt=""><span class="mute" id="lw" data-i="tap"></span></label>
+<label><span data-i="ss"></span><input type="file" id="fs" accept="image/*"><img id="ts" hidden alt=""><span class="mute" id="ls" data-i="tap"></span></label>
+</div>
+<p style="margin:14px 0 0"><button id="go" disabled data-i="go"></button> <span class="mute" id="st"></span></p>
+</section>
+
+<style>
+.pv{display:flex;justify-content:center;background:var(--bg);border-radius:14px;padding:10px}
+#pc{width:100%;max-width:300px;border-radius:22px;box-shadow:0 6px 24px #0003}
+.tg{display:flex;gap:8px;margin:10px 0}
+.rg{display:grid;grid-template-columns:5.5em 1fr 3.5em;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+.rg output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--ac);height:32px}
+details summary{cursor:pointer;font-weight:800;min-height:48px;display:flex;align-items:center;gap:8px;margin-top:12px;padding:0 14px;border:1.5px solid var(--ac);border-radius:12px;color:var(--ac);list-style:none}details summary::-webkit-details-marker{display:none}details summary::before{content:'▶';font-size:12px;transition:transform .2s}details[open] summary::before{transform:rotate(90deg)}
+</style>
+<section class="card" id="sAdj" hidden>
+<h2 data-i="s2"></h2>
+<div class="tg"><button id="m1" class="sub" data-i="comp"></button><button id="m2" class="sub" data-i="frame"></button></div>
+<div class="pv"><canvas id="pc"></canvas></div>
+<details><summary data-i="fine"></summary>
+<div class="rg"><span data-i="hx"></span><input type="range" id="bx"><output id="ox"></output></div>
+<div class="rg"><span data-i="hy"></span><input type="range" id="by"><output id="oy"></output></div>
+<div class="rg"><span data-i="hs"></span><input type="range" id="bs"><output id="os"></output></div>
+</details>
+<details><summary data-i="fix"></summary>
+<p class="mute" data-i="fixnote"></p>
+<div class="rg"><span data-i="zoom"></span><input type="range" id="az" min="0.9" max="1.3" step="0.002"><output id="oz"></output></div>
+<div class="rg"><span data-i="ox"></span><input type="range" id="ax" min="-200" max="200" step="1"><output id="oax"></output></div>
+<div class="rg"><span data-i="oy"></span><input type="range" id="ay" min="-200" max="200" step="1"><output id="oay"></output></div>
+</details>
+</section>
+
+<style>
+.res{display:flex;gap:16px;align-items:center}
+#out{width:120px;height:120px;border-radius:27px;flex:none;-webkit-touch-callout:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+ol{padding-left:1.3em;margin:6px 0}li{margin:4px 0}.big{margin-top:16px;font-size:17px}.big li{margin:10px 0}
+</style>
+<section class="card" id="sOut" hidden>
+<h2 data-i="s3"></h2>
+<div class="res"><img id="out" alt=""><p style="margin:0" data-i="s3note"></p></div>
+<ol class="big">
+<li data-i="h1s"></li>
+<li data-i="h2s"></li>
+<li data-i="h3s"></li>
+<li data-i="last"></li>
+</ol>
+<details><summary data-i="trouble"></summary>
+<p class="mute" data-i="tnote"></p>
+<button id="mc" data-i="save"></button>
+</details>
+</section>
+
+<section class="card">
+<h2 data-i="prep"></h2>
+<ol class="mute">
+<li data-i="p2"></li>
+<li data-i="p3"></li>
+</ol>
+<p class="mute" id="msg"></p>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const L={
+ja:{s3note:'このアイコンをホーム画面に追加します。',h1s:'アドレスバーの左にある<strong>「≡」</strong>をタップし、<strong>「共有」</strong>を選ぶ',h2s:'<strong>「ホーム画面に追加」</strong>をタップ（見当たらなければ「その他」や下へスクロール）',h3s:'右上の<strong>「追加」</strong>をタップ（名前は最初から透明です）',trouble:'アイコンが切り抜き画像にならない時',tnote:'下のボタンを押して「許可」→ 設定Appの「プロファイルがダウンロードされました」→「インストール」。',title:'透明アイコンメーカー',sub:'アプリのアイコンを壁紙に溶け込ませる試作ツールです',s1:'1. 画像を2枚入れる',wp:'元の壁紙',ss:'ホーム画面のスクショ（任意）',tap:'タップして選択',go:'解析する',s2:'2. 位置を確認する',comp:'完成イメージ',frame:'枠を表示',hx:'横位置',hy:'縦位置',hs:'大きさ',fine:'ずれた時だけ微調整',fix:'壁紙のずれ補正',fixnote:'完成イメージで模様がずれている時だけ動かしてください。',zoom:'ズーム',ox:'横ずれ',oy:'縦ずれ',s3:'3. ホーム画面に追加する',longp:'この画像を<strong>長押し</strong>して「写真に保存」できます。',mA:'方法A：ショートカット（確実）',a1:'上の画像を写真に保存',a2:'ショートカットAppで新規作成（中身は「URLを開く」など何でも可）',a3:'共有 →「ホーム画面に追加」→ アイコンをタップして保存した写真を選ぶ',a4:'名前欄に透明文字を貼る',copy:'透明文字をコピー',mB:'方法B：ウェブクリップ（バナーなし）',bnote:'このページを自分のサーバー（GitHub Pagesなど）に置いてSafariで開いた時だけ動きます。Claudeの中ではダウンロードが止められます。',nmL:'名前（空に見える文字が初期値）',urL:'タップした時に開くURL',save:'プロファイルを保存',bnote2:'または、Safariの共有 →「ホーム画面に追加」。アイコンはこのページに設定済みです（iOSによっては反映されない場合があります）。',s4:'最後に',last:'追加したアイコンを長押しして左上へ移動すれば完成！',prep:'事前準備',p1:'壁紙設定で「遠近法ズーム」をオフにする',p2:'左上にアプリを1つ置いてスクショ（任意。位置をぴったり合わせたい時に）',p3:'元の壁紙画像（写真Appにある元データ）を用意',heic:'画像を読めませんでした（HEICはJPEGかPNGに変換してください）',busy:'解析中…',found:'自動で位置を合わせました！',notfound:'見つからなかったので左上の標準位置にしました。必要なら手で合わせてください',deflt:'左上の標準位置にしました。ずれていたら手で合わせてください',fail:'失敗しました: ',copied:'コピーしました',copyfail:'名前欄の初期値を使ってください',saved:'保存しました。設定App →「プロファイルがダウンロードされました」からインストールしてください。',savefail:'ここでは保存できません。自分のサーバーに置いた版で試してください。'},
+zh:{s3note:'把這個圖示加入主畫面。',h1s:'點網址列左邊的<strong>「≡」</strong>，選<strong>「分享」</strong>',h2s:'點<strong>「加入主畫面」</strong>（找不到就點「更多」或往下滑）',h3s:'點右上角的<strong>「新增」</strong>（名稱已預設為透明）',trouble:'圖示沒有變成裁切圖片時',tnote:'按下面的按鈕並「允許」→ 到「設定」App的「已下載描述檔」→「安裝」。',title:'透明圖示產生器',sub:'讓App圖示融入桌布的試作工具',s1:'1. 放入兩張圖片',wp:'原始桌布',ss:'主畫面截圖（可選）',tap:'點一下選擇',go:'開始分析',s2:'2. 確認位置',comp:'完成預覽',frame:'顯示框線',hx:'水平位置',hy:'垂直位置',hs:'大小',fine:'有偏差時才微調',fix:'桌布偏移校正',fixnote:'只有在完成預覽中圖案錯位時才需要調整。',zoom:'縮放',ox:'水平偏移',oy:'垂直偏移',s3:'3. 加入主畫面',longp:'<strong>長按</strong>這張圖片即可「加入照片」。',mA:'方法A：捷徑（最穩定）',a1:'把上面的圖片存到照片',a2:'在「捷徑」App新增捷徑（動作隨意，例如「打開URL」）',a3:'分享 →「加入主畫面」→ 點圖示，選擇剛才存的照片',a4:'在名稱欄貼上透明文字',copy:'複製透明文字',mB:'方法B：網頁書籤（不會出現橫幅）',bnote:'只有把這個頁面放到自己的伺服器（如GitHub Pages）並用Safari開啟時才有效。在Claude裡下載會被封鎖。',nmL:'名稱（預設為看起來空白的文字）',urL:'點圖示時要開啟的URL',save:'儲存描述檔',bnote2:'或直接用Safari的分享 →「加入主畫面」。圖示已設定在此頁面（部分iOS版本可能不會套用）。',s4:'最後',last:'長按新增的圖示，移到左上角就完成了！',prep:'事前準備',p1:'在桌布設定中關閉「透視縮放」',p2:'在左上角放一個App後截圖（可選，想精準對齊時使用）',p3:'準備原始桌布圖片（照片App裡的原檔）',heic:'無法讀取圖片（HEIC請先轉成JPEG或PNG）',busy:'分析中…',found:'已自動對齊位置！',notfound:'找不到圖示，已使用左上角的標準位置，必要時請手動調整',deflt:'已使用左上角的標準位置，若有偏差請手動調整',fail:'失敗：',copied:'已複製',copyfail:'請使用名稱欄的預設值',saved:'已儲存。請到「設定」App →「已下載描述檔」進行安裝。',savefail:'這裡無法儲存，請使用放在自己伺服器上的版本。'},
+en:{s3note:'Add this icon to your Home Screen.',h1s:'Tap <strong>“≡”</strong> at the left of the address bar, then <strong>“Share”</strong>',h2s:'Tap <strong>“Add to Home Screen”</strong> (if missing, tap “More” or scroll down)',h3s:'Tap <strong>“Add”</strong> at the top right (the name is already blank)',trouble:'If the icon isn’t the cropped image',tnote:'Tap the button below and “Allow” → Settings → “Profile Downloaded” → “Install”.',title:'Clear Icon Maker',sub:'A prototype tool that blends an app icon into your wallpaper',s1:'1. Add two images',wp:'Original wallpaper',ss:'Home Screen screenshot (optional)',tap:'Tap to choose',go:'Analyze',s2:'2. Check the position',comp:'Preview',frame:'Show frame',hx:'X',hy:'Y',hs:'Size',fine:'Fine-tune (only if off)',fix:'Wallpaper alignment',fixnote:'Adjust only if the pattern looks misaligned in the preview.',zoom:'Zoom',ox:'Shift X',oy:'Shift Y',s3:'3. Add to Home Screen',longp:'<strong>Long-press</strong> this image and choose “Save to Photos”.',mA:'Method A: Shortcuts (reliable)',a1:'Save the image to Photos',a2:'Create a new shortcut in the Shortcuts app (any action, e.g. “Open URL”)',a3:'Share → “Add to Home Screen” → tap the icon and pick the saved photo',a4:'Paste a blank character as the name',copy:'Copy blank character',mB:'Method B: Web Clip (no banner)',bnote:'Works only when this page is hosted on your own server (e.g. GitHub Pages) and opened in Safari. Downloads are blocked inside Claude.',nmL:'Name (defaults to a blank-looking character)',urL:'URL to open when tapped',save:'Save configuration profile',bnote2:'Or use Safari’s Share → “Add to Home Screen”. The icon is already set on this page (some iOS versions may ignore it).',s4:'Finally',last:'Long-press the new icon and move it to the top-left. Done!',prep:'Before you start',p1:'Turn off “Perspective Zoom” in wallpaper settings',p2:'Put one app in the top-left slot and take a screenshot (optional, for exact placement)',p3:'Have the original wallpaper image (from Photos) ready',heic:'Couldn’t read the image (convert HEIC to JPEG or PNG)',busy:'Analyzing…',found:'Position matched automatically!',notfound:'Icon not found, so the standard top-left position is used. Adjust by hand if needed.',deflt:'Using the standard top-left position. Adjust by hand if it’s off.',fail:'Failed: ',copied:'Copied',copyfail:'Use the default value in the name field',saved:'Saved. Open Settings → “Profile Downloaded” to install.',savefail:'Can’t save here. Try the version hosted on your own server.'}};
+let lang='en';
+try{lang=localStorage.getItem('ci-lang')||'';}catch(_){}
+if(!L[lang]){const n=(navigator.language||'').toLowerCase();lang=n.startsWith('zh')?'zh':n.startsWith('ja')?'ja':'en';}
+const t=k=>L[lang][k]||L.en[k]||k;
+function applyLang(){
+  document.documentElement.lang=lang==='zh'?'zh-Hant':lang;
+  for(const e of document.querySelectorAll('[data-i]'))e.innerHTML=t(e.dataset.i);
+  for(const b of document.querySelectorAll('[data-l]'))b.classList.toggle('on',b.dataset.l===lang);
+  document.title=t('title');
+}
+for(const b of document.querySelectorAll('[data-l]'))b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem('ci-lang',lang);}catch(_){}applyLang();};
+applyLang();
+
+let wp=null,ss=null,SW=0,SH=0,al={z:1,dx:0,dy:0},box=null,full=null,mode=1,iconURL='';
+const sc=document.createElement('canvas'),sx=sc.getContext('2d',{willReadFrequently:true});
+
+function loadImg(f){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(f);});}
+async function pick(e,which){
+  const f=e.target.files[0];if(!f)return;
+  try{const i=await loadImg(f);
+    if(which==='w'){wp=i;$('tw').src=i.src;$('tw').hidden=false;$('lw').removeAttribute('data-i');$('lw').textContent='✓';}
+    else{ss=i;SW=i.naturalWidth;SH=i.naturalHeight;$('ts').src=i.src;$('ts').hidden=false;$('ls').removeAttribute('data-i');$('ls').textContent=SW+'×'+SH;}
+  }catch(_){ $('st').textContent=t('heic'); }
+  $('go').disabled=!wp;
+}
+$('fw').onchange=e=>pick(e,'w');$('fs').onchange=e=>pick(e,'s');
+
+function drawWp(ctx,w,h,a){
+  const k=w/SW,s0=Math.max(SW/wp.naturalWidth,SH/wp.naturalHeight)*a.z;
+  const dw=wp.naturalWidth*s0*k,dh=wp.naturalHeight*s0*k;
+  ctx.drawImage(wp,(w-dw)/2+a.dx*k,(h-dh)/2+a.dy*k,dw,dh);
+}
+function grab(w,h,a){sc.width=w;sc.height=h;sx.clearRect(0,0,w,h);if(a)drawWp(sx,w,h,a);else sx.drawImage(ss,0,0,w,h);return sx.getImageData(0,0,w,h).data;}
+function score(ref,w,h,a){
+  const d=grab(w,h,a);let s=0;
+  for(let y=Math.floor(h*.08);y<h*.92;y+=2)for(let x=0;x<w;x+=2){const i=(y*w+x)*4;s+=Math.min(Math.abs(d[i]-ref[i])+Math.abs(d[i+1]-ref[i+1])+Math.abs(d[i+2]-ref[i+2]),90);}
+  return s;
+}
+function align(){
+  const w=120,h=Math.round(SH*w/SW),ref=grab(w,h,null).slice(),st=SW/w;
+  let best={z:1,dx:0,dy:0},bs=score(ref,w,h,best);
+  const t=a=>{const s=score(ref,w,h,a);if(s<bs){bs=s;best=a;}};
+  for(let z=1.01;z<=1.25;z+=.01)t({z,dx:0,dy:0});
+  const z0=best.z;
+  for(let dx=-10;dx<=10;dx++)for(let dy=-10;dy<=10;dy++)t({z:z0,dx:dx*st,dy:dy*st});
+  const b=best;
+  for(let z=b.z-.02;z<=b.z+.02;z+=.004)t({z,dx:b.dx,dy:b.dy});
+  return best;
+}
+function detect(){
+  const W=300,H=Math.round(SH*W/SW),a=grab(W,H,null).slice(),b=grab(W,H,al);
+  const m=new Uint8Array(W*H),top=Math.floor(H*.06),xmax=Math.floor(W*.5),ymax=Math.floor(H*.3);
+  for(let y=top;y<ymax;y++)for(let x=0;x<xmax;x++){const i=(y*W+x)*4;if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>30)m[y*W+x]=1;}
+  const g=new Uint8Array(W*H);
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){let v=0;for(let j=-1;j<=1&&!v;j++)for(let k=-1;k<=1;k++)if(m[(y+j)*W+x+k]){v=1;break;}g[y*W+x]=v;}
+  const lab=new Int32Array(W*H),stack=[];let bestC=null;
+  for(let p=0;p<W*H;p++){
+    if(!g[p]||lab[p])continue;
+    let c={x0:W,x1:0,y0:H,y1:0,n:0};lab[p]=1;stack.push(p);
+    while(stack.length){const q=stack.pop(),x=q%W,y=(q-x)/W;c.n++;
+      if(x<c.x0)c.x0=x;if(x>c.x1)c.x1=x;if(y<c.y0)c.y0=y;if(y>c.y1)c.y1=y;
+      for(const r of [q-1,q+1,q-W,q+W])if(r>=0&&r<W*H&&g[r]&&!lab[r]&&Math.abs((r%W)-x)<=1){lab[r]=1;stack.push(r);}}
+    const bw=c.x1-c.x0-1,bh=c.y1-c.y0-1;
+    const ccx=(c.x0+c.x1)/2,ccy=(c.y0+c.y1)/2;
+    if(ccx<W*.45&&ccy<H*.3&&bw>=W*.09&&bw<=W*.25&&bh>=bw*.8&&(!bestC||c.n>bestC.n)){c.bw=bw;c.bh=bh;bestC=c;}
+  }
+  const f=SW/W;
+  if(!bestC)return{...defBox(),ok:false};
+  let s,cx=bestC.x0+1+bestC.bw/2,cy;
+  if(bestC.bh>bestC.bw*1.25){s=bestC.bw;cy=bestC.y0+1+s/2;}else{s=Math.max(bestC.bw,bestC.bh);cy=bestC.y0+1+bestC.bh/2;}
+  const d=defBox(),sz=s*f;
+  if(Math.abs(sz-d.s)>d.s*.2)return{...d,ok:false};
+  return{x:cx*f-d.s/2,y:cy*f-d.s/2,s:d.s,ok:true};
+}
+// measured on 1206x2622 (402x874pt): icon 192px at (89,281)
+function defBox(){const s=SW*192/1206;return{x:SW*89/1206,y:SH*281/2622,s};}
+function makeFull(){full=document.createElement('canvas');full.width=SW;full.height=SH;drawWp(full.getContext('2d'),SW,SH,al);}
+function rr(c,x,y,s){const r=s*.225;c.beginPath();c.roundRect?c.roundRect(x,y,s,s,r):c.rect(x,y,s,s);}
+function render(){
+  const ic=document.createElement('canvas');ic.width=ic.height=180;
+  ic.getContext('2d').drawImage(full,box.x,box.y,box.s,box.s,0,0,180,180);
+  iconURL=ic.toDataURL('image/png');$('out').src=iconURL;$('ati').href=iconURL;
+  const pc=$('pc'),k=Math.min(1,600/SW);pc.width=Math.round(SW*k);pc.height=Math.round(SH*k);
+  const c=pc.getContext('2d');c.drawImage(ss||full,0,0,pc.width,pc.height);
+  const x=box.x*k,y=box.y*k,s=box.s*k;
+  if(mode===1){c.save();rr(c,x,y,s);c.clip();c.drawImage(full,box.x,box.y,box.s,box.s,x,y,s,s);c.restore();}
+  else{c.lineWidth=3;c.strokeStyle='#e2557f';rr(c,x,y,s);c.stroke();}
+  $('ox').textContent=Math.round(box.x);$('oy').textContent=Math.round(box.y);$('os').textContent=Math.round(box.s);
+  $('oz').textContent=al.z.toFixed(3);$('oax').textContent=Math.round(al.dx);$('oay').textContent=Math.round(al.dy);
+  $('m1').style.cssText=mode===1?'background:var(--ac);color:#fff':'';$('m2').style.cssText=mode===2?'background:var(--ac);color:#fff':'';
+}
+function syncSliders(){
+  const set=(id,min,max,v,st)=>{const e=$(id);e.min=min;e.max=max;e.step=st;e.value=v;};
+  set('bx',0,SW,box.x,1);set('by',0,SH,box.y,1);set('bs',SW*.05,SW*.4,box.s,1);
+  $('az').value=al.z;$('ax').value=al.dx;$('ay').value=al.dy;
+}
+$('go').onclick=()=>{
+  $('st').textContent=t('busy');$('go').disabled=true;
+  setTimeout(()=>{
+    try{
+      if(!ss){const d=window.devicePixelRatio||3,a=Math.round(screen.width*d),b=Math.round(screen.height*d);SW=Math.min(a,b);SH=Math.max(a,b);al={z:1,dx:0,dy:0};makeFull();box={...defBox(),ok:false};}
+      else{al=align();makeFull();box=detect();}
+      syncSliders();
+      $('sAdj').hidden=false;$('sOut').hidden=false;render();
+      $('st').textContent=t(!ss?'deflt':box.ok?'found':'notfound');
+    }catch(err){$('st').textContent=t('fail')+err.message;}
+    $('go').disabled=false;
+  },30);
+};
+for(const id of['bx','by','bs'])$(id).oninput=()=>{box={...box,x:+$('bx').value,y:+$('by').value,s:+$('bs').value};render();};
+for(const id of['az','ax','ay'])$(id).oninput=()=>{al={z:+$('az').value,dx:+$('ax').value,dy:+$('ay').value};makeFull();render();};
+$('m1').onclick=()=>{mode=1;render();};$('m2').onclick=()=>{mode=2;render();};
+const esc=s=>s.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[ch]));
+const uid=()=>{try{return crypto.randomUUID().toUpperCase();}catch(_){return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16);}).toUpperCase();}};
+$('mc').onclick=()=>{
+  if(!iconURL)return;
+  const u1=uid(),u2=uid(),url=/^https?:/.test(location.href)?location.href:'https://www.apple.com/';
+  const xml=`<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>PayloadContent</key><array><dict>
+<key>FullScreen</key><true/>
+<key>Icon</key><data>${iconURL.split(',')[1]}</data>
+<key>IsRemovable</key><true/>
+<key>Label</key><string>⠀</string>
+<key>PayloadDisplayName</key><string>${t('title')}</string>
+<key>PayloadIdentifier</key><string>local.kuro.clearicon.clip.${u1}</string>
+<key>PayloadType</key><string>com.apple.webClip.managed</string>
+<key>PayloadUUID</key><string>${u1}</string>
+<key>PayloadVersion</key><integer>1</integer>
+<key>Precomposed</key><true/>
+<key>URL</key><string>${esc(url)}</string>
+</dict></array>
+<key>PayloadDisplayName</key><string>${t('title')}</string>
+<key>PayloadIdentifier</key><string>local.kuro.clearicon.${u2}</string>
+<key>PayloadType</key><string>Configuration</string>
+<key>PayloadUUID</key><string>${u2}</string>
+<key>PayloadVersion</key><integer>1</integer>
+</dict></plist>`;
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([xml],{type:'application/x-apple-aspen-config'}));a.download='clear-icon.mobileconfig';document.body.appendChild(a);a.click();a.remove();
+    $('msg').textContent=t('saved');
+  }catch(_){$('msg').textContent=t('savefail');}
+};
+}
+</script>
+</body>
+</html>
