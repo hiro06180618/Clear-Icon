@@ -84,28 +84,21 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 .res{display:flex;gap:16px;align-items:center}
 #out{width:120px;height:120px;border-radius:27px;flex:none;-webkit-touch-callout:default}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-ol{padding-left:1.3em;margin:6px 0}li{margin:4px 0}
+ol{padding-left:1.3em;margin:6px 0}li{margin:4px 0}.big{margin-top:16px;font-size:17px}.big li{margin:10px 0}
 </style>
 <section class="card" id="sOut" hidden>
 <h2 data-i="s3"></h2>
-<div class="res"><img id="out" alt=""><p class="mute" style="margin:0" data-i="longp"></p></div>
-<h2 style="margin-top:18px" data-i="mA"></h2>
-<ol>
-<li data-i="a1"></li>
-<li data-i="a2"></li>
-<li data-i="a3"></li>
-<li><span data-i="a4"></span> <button class="sub" id="cp" style="min-height:36px;padding:0 10px" data-i="copy"></button></li>
+<div class="res"><img id="out" alt=""><p style="margin:0" data-i="s3note"></p></div>
+<ol class="big">
+<li data-i="h1s"></li>
+<li data-i="h2s"></li>
+<li data-i="h3s"></li>
+<li data-i="last"></li>
 </ol>
-<h2 style="margin-top:18px" data-i="mB"></h2>
-<p class="mute" data-i="bnote"></p>
-<label class="mute" for="nm" data-i="nmL"></label>
-<input type="text" id="nm" value="⠀">
-<label class="mute" for="ur" data-i="urL"></label>
-<input type="text" id="ur" placeholder="https://">
-<div class="row"><button id="mc" data-i="save"></button></div>
-<p class="mute" data-i="bnote2"></p>
-<h2 style="margin-top:18px" data-i="s4"></h2>
-<p style="margin:0" data-i="last"></p>
+<details><summary data-i="trouble"></summary>
+<p class="mute" data-i="tnote"></p>
+<button id="mc" data-i="save"></button>
+</details>
 </section>
 
 <section class="card">
@@ -123,9 +116,9 @@ ol{padding-left:1.3em;margin:6px 0}li{margin:4px 0}
 {
 const $=id=>document.getElementById(id);
 const L={
-ja:{title:'透明アイコンメーカー',sub:'アプリのアイコンを壁紙に溶け込ませる試作ツールです',s1:'1. 画像を2枚入れる',wp:'元の壁紙',ss:'ホーム画面のスクショ（任意）',tap:'タップして選択',go:'解析する',s2:'2. 位置を確認する',comp:'完成イメージ',frame:'枠を表示',hx:'横位置',hy:'縦位置',hs:'大きさ',fine:'ずれた時だけ微調整',fix:'壁紙のずれ補正',fixnote:'完成イメージで模様がずれている時だけ動かしてください。',zoom:'ズーム',ox:'横ずれ',oy:'縦ずれ',s3:'3. アイコンを使う',longp:'この画像を<strong>長押し</strong>して「写真に保存」できます。',mA:'方法A：ショートカット（確実）',a1:'上の画像を写真に保存',a2:'ショートカットAppで新規作成（中身は「URLを開く」など何でも可）',a3:'共有 →「ホーム画面に追加」→ アイコンをタップして保存した写真を選ぶ',a4:'名前欄に透明文字を貼る',copy:'透明文字をコピー',mB:'方法B：ウェブクリップ（バナーなし）',bnote:'このページを自分のサーバー（GitHub Pagesなど）に置いてSafariで開いた時だけ動きます。Claudeの中ではダウンロードが止められます。',nmL:'名前（空に見える文字が初期値）',urL:'タップした時に開くURL',save:'構成プロファイルを保存',bnote2:'または、Safariの共有 →「ホーム画面に追加」。アイコンはこのページに設定済みです（iOSによっては反映されない場合があります）。',s4:'最後に',last:'できたアイコンをホーム画面の左上へ移動し、元のアプリはAppライブラリへ。',prep:'事前準備',p1:'壁紙設定で「遠近法ズーム」をオフにする',p2:'左上にアプリを1つ置いてスクショ（任意。位置をぴったり合わせたい時に）',p3:'元の壁紙画像（写真Appにある元データ）を用意',heic:'画像を読めませんでした（HEICはJPEGかPNGに変換してください）',busy:'解析中…',found:'自動で位置を合わせました！',notfound:'見つからなかったので左上の標準位置にしました。必要なら手で合わせてください',deflt:'左上の標準位置にしました。ずれていたら手で合わせてください',fail:'失敗しました: ',copied:'コピーしました',copyfail:'名前欄の初期値を使ってください',saved:'保存しました。設定App →「プロファイルがダウンロードされました」からインストールしてください。',savefail:'ここでは保存できません。自分のサーバーに置いた版で試してください。'},
-zh:{title:'透明圖示產生器',sub:'讓App圖示融入桌布的試作工具',s1:'1. 放入兩張圖片',wp:'原始桌布',ss:'主畫面截圖（可選）',tap:'點一下選擇',go:'開始分析',s2:'2. 確認位置',comp:'完成預覽',frame:'顯示框線',hx:'水平位置',hy:'垂直位置',hs:'大小',fine:'有偏差時才微調',fix:'桌布偏移校正',fixnote:'只有在完成預覽中圖案錯位時才需要調整。',zoom:'縮放',ox:'水平偏移',oy:'垂直偏移',s3:'3. 使用圖示',longp:'<strong>長按</strong>這張圖片即可「加入照片」。',mA:'方法A：捷徑（最穩定）',a1:'把上面的圖片存到照片',a2:'在「捷徑」App新增捷徑（動作隨意，例如「打開URL」）',a3:'分享 →「加入主畫面」→ 點圖示，選擇剛才存的照片',a4:'在名稱欄貼上透明文字',copy:'複製透明文字',mB:'方法B：網頁書籤（不會出現橫幅）',bnote:'只有把這個頁面放到自己的伺服器（如GitHub Pages）並用Safari開啟時才有效。在Claude裡下載會被封鎖。',nmL:'名稱（預設為看起來空白的文字）',urL:'點圖示時要開啟的URL',save:'儲存描述檔',bnote2:'或直接用Safari的分享 →「加入主畫面」。圖示已設定在此頁面（部分iOS版本可能不會套用）。',s4:'最後',last:'把做好的圖示移到主畫面左上角，原本的App移到App資料庫。',prep:'事前準備',p1:'在桌布設定中關閉「透視縮放」',p2:'在左上角放一個App後截圖（可選，想精準對齊時使用）',p3:'準備原始桌布圖片（照片App裡的原檔）',heic:'無法讀取圖片（HEIC請先轉成JPEG或PNG）',busy:'分析中…',found:'已自動對齊位置！',notfound:'找不到圖示，已使用左上角的標準位置，必要時請手動調整',deflt:'已使用左上角的標準位置，若有偏差請手動調整',fail:'失敗：',copied:'已複製',copyfail:'請使用名稱欄的預設值',saved:'已儲存。請到「設定」App →「已下載描述檔」進行安裝。',savefail:'這裡無法儲存，請使用放在自己伺服器上的版本。'},
-en:{title:'Clear Icon Maker',sub:'A prototype tool that blends an app icon into your wallpaper',s1:'1. Add two images',wp:'Original wallpaper',ss:'Home Screen screenshot (optional)',tap:'Tap to choose',go:'Analyze',s2:'2. Check the position',comp:'Preview',frame:'Show frame',hx:'X',hy:'Y',hs:'Size',fine:'Fine-tune (only if off)',fix:'Wallpaper alignment',fixnote:'Adjust only if the pattern looks misaligned in the preview.',zoom:'Zoom',ox:'Shift X',oy:'Shift Y',s3:'3. Use the icon',longp:'<strong>Long-press</strong> this image and choose “Save to Photos”.',mA:'Method A: Shortcuts (reliable)',a1:'Save the image to Photos',a2:'Create a new shortcut in the Shortcuts app (any action, e.g. “Open URL”)',a3:'Share → “Add to Home Screen” → tap the icon and pick the saved photo',a4:'Paste a blank character as the name',copy:'Copy blank character',mB:'Method B: Web Clip (no banner)',bnote:'Works only when this page is hosted on your own server (e.g. GitHub Pages) and opened in Safari. Downloads are blocked inside Claude.',nmL:'Name (defaults to a blank-looking character)',urL:'URL to open when tapped',save:'Save configuration profile',bnote2:'Or use Safari’s Share → “Add to Home Screen”. The icon is already set on this page (some iOS versions may ignore it).',s4:'Finally',last:'Move the new icon to the top-left slot, and send the original app to the App Library.',prep:'Before you start',p1:'Turn off “Perspective Zoom” in wallpaper settings',p2:'Put one app in the top-left slot and take a screenshot (optional, for exact placement)',p3:'Have the original wallpaper image (from Photos) ready',heic:'Couldn’t read the image (convert HEIC to JPEG or PNG)',busy:'Analyzing…',found:'Position matched automatically!',notfound:'Icon not found, so the standard top-left position is used. Adjust by hand if needed.',deflt:'Using the standard top-left position. Adjust by hand if it’s off.',fail:'Failed: ',copied:'Copied',copyfail:'Use the default value in the name field',saved:'Saved. Open Settings → “Profile Downloaded” to install.',savefail:'Can’t save here. Try the version hosted on your own server.'}};
+ja:{s3note:'このアイコンをホーム画面に追加します。',h1s:'Safariの<strong>共有ボタン</strong>（□に↑）をタップ',h2s:'<strong>「ホーム画面に追加」</strong>をタップ（見当たらなければ下へスクロール）',h3s:'右上の<strong>「追加」</strong>をタップ（名前は最初から透明です）',trouble:'アイコンが切り抜き画像にならない時',tnote:'下のボタンを押して「許可」→ 設定Appの「プロファイルがダウンロードされました」→「インストール」。',title:'透明アイコンメーカー',sub:'アプリのアイコンを壁紙に溶け込ませる試作ツールです',s1:'1. 画像を2枚入れる',wp:'元の壁紙',ss:'ホーム画面のスクショ（任意）',tap:'タップして選択',go:'解析する',s2:'2. 位置を確認する',comp:'完成イメージ',frame:'枠を表示',hx:'横位置',hy:'縦位置',hs:'大きさ',fine:'ずれた時だけ微調整',fix:'壁紙のずれ補正',fixnote:'完成イメージで模様がずれている時だけ動かしてください。',zoom:'ズーム',ox:'横ずれ',oy:'縦ずれ',s3:'3. ホーム画面に追加する',longp:'この画像を<strong>長押し</strong>して「写真に保存」できます。',mA:'方法A：ショートカット（確実）',a1:'上の画像を写真に保存',a2:'ショートカットAppで新規作成（中身は「URLを開く」など何でも可）',a3:'共有 →「ホーム画面に追加」→ アイコンをタップして保存した写真を選ぶ',a4:'名前欄に透明文字を貼る',copy:'透明文字をコピー',mB:'方法B：ウェブクリップ（バナーなし）',bnote:'このページを自分のサーバー（GitHub Pagesなど）に置いてSafariで開いた時だけ動きます。Claudeの中ではダウンロードが止められます。',nmL:'名前（空に見える文字が初期値）',urL:'タップした時に開くURL',save:'プロファイルを保存',bnote2:'または、Safariの共有 →「ホーム画面に追加」。アイコンはこのページに設定済みです（iOSによっては反映されない場合があります）。',s4:'最後に',last:'追加したアイコンを長押しして左上へ移動すれば完成！',prep:'事前準備',p1:'壁紙設定で「遠近法ズーム」をオフにする',p2:'左上にアプリを1つ置いてスクショ（任意。位置をぴったり合わせたい時に）',p3:'元の壁紙画像（写真Appにある元データ）を用意',heic:'画像を読めませんでした（HEICはJPEGかPNGに変換してください）',busy:'解析中…',found:'自動で位置を合わせました！',notfound:'見つからなかったので左上の標準位置にしました。必要なら手で合わせてください',deflt:'左上の標準位置にしました。ずれていたら手で合わせてください',fail:'失敗しました: ',copied:'コピーしました',copyfail:'名前欄の初期値を使ってください',saved:'保存しました。設定App →「プロファイルがダウンロードされました」からインストールしてください。',savefail:'ここでは保存できません。自分のサーバーに置いた版で試してください。'},
+zh:{s3note:'把這個圖示加入主畫面。',h1s:'點Safari的<strong>分享按鈕</strong>（□加↑）',h2s:'點<strong>「加入主畫面」</strong>（找不到就往下滑）',h3s:'點右上角的<strong>「新增」</strong>（名稱已預設為透明）',trouble:'圖示沒有變成裁切圖片時',tnote:'按下面的按鈕並「允許」→ 到「設定」App的「已下載描述檔」→「安裝」。',title:'透明圖示產生器',sub:'讓App圖示融入桌布的試作工具',s1:'1. 放入兩張圖片',wp:'原始桌布',ss:'主畫面截圖（可選）',tap:'點一下選擇',go:'開始分析',s2:'2. 確認位置',comp:'完成預覽',frame:'顯示框線',hx:'水平位置',hy:'垂直位置',hs:'大小',fine:'有偏差時才微調',fix:'桌布偏移校正',fixnote:'只有在完成預覽中圖案錯位時才需要調整。',zoom:'縮放',ox:'水平偏移',oy:'垂直偏移',s3:'3. 加入主畫面',longp:'<strong>長按</strong>這張圖片即可「加入照片」。',mA:'方法A：捷徑（最穩定）',a1:'把上面的圖片存到照片',a2:'在「捷徑」App新增捷徑（動作隨意，例如「打開URL」）',a3:'分享 →「加入主畫面」→ 點圖示，選擇剛才存的照片',a4:'在名稱欄貼上透明文字',copy:'複製透明文字',mB:'方法B：網頁書籤（不會出現橫幅）',bnote:'只有把這個頁面放到自己的伺服器（如GitHub Pages）並用Safari開啟時才有效。在Claude裡下載會被封鎖。',nmL:'名稱（預設為看起來空白的文字）',urL:'點圖示時要開啟的URL',save:'儲存描述檔',bnote2:'或直接用Safari的分享 →「加入主畫面」。圖示已設定在此頁面（部分iOS版本可能不會套用）。',s4:'最後',last:'長按新增的圖示，移到左上角就完成了！',prep:'事前準備',p1:'在桌布設定中關閉「透視縮放」',p2:'在左上角放一個App後截圖（可選，想精準對齊時使用）',p3:'準備原始桌布圖片（照片App裡的原檔）',heic:'無法讀取圖片（HEIC請先轉成JPEG或PNG）',busy:'分析中…',found:'已自動對齊位置！',notfound:'找不到圖示，已使用左上角的標準位置，必要時請手動調整',deflt:'已使用左上角的標準位置，若有偏差請手動調整',fail:'失敗：',copied:'已複製',copyfail:'請使用名稱欄的預設值',saved:'已儲存。請到「設定」App →「已下載描述檔」進行安裝。',savefail:'這裡無法儲存，請使用放在自己伺服器上的版本。'},
+en:{s3note:'Add this icon to your Home Screen.',h1s:'Tap Safari’s <strong>Share button</strong> (□ with ↑)',h2s:'Tap <strong>“Add to Home Screen”</strong> (scroll down if you don’t see it)',h3s:'Tap <strong>“Add”</strong> at the top right (the name is already blank)',trouble:'If the icon isn’t the cropped image',tnote:'Tap the button below and “Allow” → Settings → “Profile Downloaded” → “Install”.',title:'Clear Icon Maker',sub:'A prototype tool that blends an app icon into your wallpaper',s1:'1. Add two images',wp:'Original wallpaper',ss:'Home Screen screenshot (optional)',tap:'Tap to choose',go:'Analyze',s2:'2. Check the position',comp:'Preview',frame:'Show frame',hx:'X',hy:'Y',hs:'Size',fine:'Fine-tune (only if off)',fix:'Wallpaper alignment',fixnote:'Adjust only if the pattern looks misaligned in the preview.',zoom:'Zoom',ox:'Shift X',oy:'Shift Y',s3:'3. Add to Home Screen',longp:'<strong>Long-press</strong> this image and choose “Save to Photos”.',mA:'Method A: Shortcuts (reliable)',a1:'Save the image to Photos',a2:'Create a new shortcut in the Shortcuts app (any action, e.g. “Open URL”)',a3:'Share → “Add to Home Screen” → tap the icon and pick the saved photo',a4:'Paste a blank character as the name',copy:'Copy blank character',mB:'Method B: Web Clip (no banner)',bnote:'Works only when this page is hosted on your own server (e.g. GitHub Pages) and opened in Safari. Downloads are blocked inside Claude.',nmL:'Name (defaults to a blank-looking character)',urL:'URL to open when tapped',save:'Save configuration profile',bnote2:'Or use Safari’s Share → “Add to Home Screen”. The icon is already set on this page (some iOS versions may ignore it).',s4:'Finally',last:'Long-press the new icon and move it to the top-left. Done!',prep:'Before you start',p1:'Turn off “Perspective Zoom” in wallpaper settings',p2:'Put one app in the top-left slot and take a screenshot (optional, for exact placement)',p3:'Have the original wallpaper image (from Photos) ready',heic:'Couldn’t read the image (convert HEIC to JPEG or PNG)',busy:'Analyzing…',found:'Position matched automatically!',notfound:'Icon not found, so the standard top-left position is used. Adjust by hand if needed.',deflt:'Using the standard top-left position. Adjust by hand if it’s off.',fail:'Failed: ',copied:'Copied',copyfail:'Use the default value in the name field',saved:'Saved. Open Settings → “Profile Downloaded” to install.',savefail:'Can’t save here. Try the version hosted on your own server.'}};
 let lang='en';
 try{lang=localStorage.getItem('ci-lang')||'';}catch(_){}
 if(!L[lang]){const n=(navigator.language||'').toLowerCase();lang=n.startsWith('zh')?'zh':n.startsWith('ja')?'ja':'en';}
@@ -238,14 +231,11 @@ $('go').onclick=()=>{
 for(const id of['bx','by','bs'])$(id).oninput=()=>{box={...box,x:+$('bx').value,y:+$('by').value,s:+$('bs').value};render();};
 for(const id of['az','ax','ay'])$(id).oninput=()=>{al={z:+$('az').value,dx:+$('ax').value,dy:+$('ay').value};makeFull();render();};
 $('m1').onclick=()=>{mode=1;render();};$('m2').onclick=()=>{mode=2;render();};
-$('nm').oninput=()=>{$('mt').content=$('nm').value||'⠀';};
-try{if(/^https?:/.test(location.href))$('ur').value=location.href;}catch(_){}
-$('cp').onclick=async()=>{try{await navigator.clipboard.writeText('⠀');$('cp').textContent=t('copied');}catch(_){$('cp').textContent=t('copyfail');}};
 const esc=s=>s.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[ch]));
 const uid=()=>{try{return crypto.randomUUID().toUpperCase();}catch(_){return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16);}).toUpperCase();}};
 $('mc').onclick=()=>{
   if(!iconURL)return;
-  const u1=uid(),u2=uid(),url=$('ur').value.trim()||'https://www.apple.com/';
+  const u1=uid(),u2=uid(),url=/^https?:/.test(location.href)?location.href:'https://www.apple.com/';
   const xml=`<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
@@ -253,7 +243,7 @@ $('mc').onclick=()=>{
 <key>FullScreen</key><true/>
 <key>Icon</key><data>${iconURL.split(',')[1]}</data>
 <key>IsRemovable</key><true/>
-<key>Label</key><string>${esc($('nm').value||'⠀')}</string>
+<key>Label</key><string>⠀</string>
 <key>PayloadDisplayName</key><string>${t('title')}</string>
 <key>PayloadIdentifier</key><string>local.kuro.clearicon.clip.${u1}</string>
 <key>PayloadType</key><string>com.apple.webClip.managed</string>
